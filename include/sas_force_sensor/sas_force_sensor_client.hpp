@@ -29,6 +29,7 @@
 
 #include <rclcpp/rclcpp.hpp>
 #include <geometry_msgs/msg/wrench_stamped.hpp>
+#include <std_msgs/msg/empty.hpp>
 #include <sas_core/sas_object.hpp>
 
 using namespace DQ_robotics;
@@ -52,6 +53,7 @@ private:
     const std::string topic_prefix_;
 
     rclcpp::Subscription<geometry_msgs::msg::WrenchStamped>::SharedPtr subscriber_wrench_;
+    rclcpp::Publisher<std_msgs::msg::Empty>::SharedPtr publisher_zero_signal_;
     DQ force_;
     DQ torque_;
 
@@ -92,6 +94,20 @@ public:
      * @throws std::runtime_error if the client is not enabled yet.
      */
     DQ get_torque() const;
+
+    /**
+     * @brief Ask the server to zero (tare) the sensor in hardware.
+     *
+     * Publishes on `<topic_prefix>/set/zero_signal`. Only servers that called
+     * ForceSensorServer::set_zero_callback() act on it. Send it only while the
+     * sensor is unloaded (e.g. the tool at rest, clear of contact): the reading
+     * at that moment becomes the new zero. The request is not acknowledged;
+     * watch the readings to confirm it took effect.
+     *
+     * @return true if at least one server is subscribed to zero signals (the
+     *         request was delivered to it), false otherwise (nothing was sent).
+     */
+    bool send_zero_signal() const;
 
     /**
      * @brief Get the configured topic prefix.

@@ -17,6 +17,7 @@ add_subdirectory(pybind11)
 find_package(ament_cmake REQUIRED)
 find_package(rclcpp REQUIRED)
 find_package(geometry_msgs REQUIRED)
+find_package(std_msgs REQUIRED)
 find_package(sas_common REQUIRED)
 find_package(sas_core REQUIRED)
 find_package(sas_conversions REQUIRED)
@@ -29,7 +30,7 @@ add_library(${PROJECT_NAME} SHARED
     src/sas_force_sensor_client.cpp
     )
 
-ament_target_dependencies(${PROJECT_NAME} rclcpp geometry_msgs sas_common sas_core sas_conversions)
+ament_target_dependencies(${PROJECT_NAME} rclcpp geometry_msgs std_msgs sas_common sas_core sas_conversions)
 
 target_include_directories(${PROJECT_NAME}
   PUBLIC
@@ -37,7 +38,7 @@ target_include_directories(${PROJECT_NAME}
     $<INSTALL_INTERFACE:include>)
 
 ament_export_targets(export_${PROJECT_NAME} HAS_LIBRARY_TARGET)
-ament_export_dependencies(Eigen3 rclcpp geometry_msgs sas_common sas_core sas_conversions)
+ament_export_dependencies(Eigen3 rclcpp geometry_msgs std_msgs sas_common sas_core sas_conversions)
 
 install(
     DIRECTORY include/

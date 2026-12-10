@@ -24,6 +24,7 @@
 #include <pybind11/pybind11.h>
 #include <pybind11/stl.h>
 #include <pybind11/eigen.h>
+#include <pybind11/functional.h>
 
 #include <rclcpp/rclcpp.hpp>
 
@@ -42,11 +43,13 @@ PYBIND11_MODULE(_sas_force_sensor, m)
         .def("is_enabled", &FSC::is_enabled)
         .def("get_force", &FSC::get_force)
         .def("get_torque", &FSC::get_torque)
+        .def("send_zero_signal", &FSC::send_zero_signal)
         .def("get_topic_prefix", &FSC::get_topic_prefix);
 
     py::class_<FSS>(m, "ForceSensorServer")
         .def(py::init<const std::shared_ptr<rclcpp::Node>&, const std::string&>(), py::arg("node"),
              py::arg("topic_prefix") = "GET_FROM_NODE")
         .def("send_force_torque", &FSS::send_force_torque)
+        .def("set_zero_callback", &FSS::set_zero_callback, py::arg("callback"))
         .def("get_topic_prefix", &FSS::get_topic_prefix);
 }

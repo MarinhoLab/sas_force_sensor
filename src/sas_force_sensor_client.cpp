@@ -57,6 +57,15 @@ ForceSensorClient::ForceSensorClient(const std::shared_ptr<rclcpp::Node>& node, 
 
     subscriber_wrench_ = node->create_subscription<geometry_msgs::msg::WrenchStamped>(
         topic_prefix_ + "/get/wrench", 1, std::bind(&ForceSensorClient::_callback_wrench, this, _1));
+    publisher_zero_signal_ = node->create_publisher<std_msgs::msg::Empty>(topic_prefix_ + "/set/zero_signal", 1);
+}
+
+bool ForceSensorClient::send_zero_signal() const
+{
+    if (publisher_zero_signal_->get_subscription_count() == 0)
+        return false;
+    publisher_zero_signal_->publish(std_msgs::msg::Empty());
+    return true;
 }
 
 bool ForceSensorClient::is_enabled() const

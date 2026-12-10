@@ -23,10 +23,13 @@
 #
 # ################################################################*/
 
+#include <functional>
+
 #include <dqrobotics/DQ.h>
 
 #include <rclcpp/rclcpp.hpp>
 #include <geometry_msgs/msg/wrench_stamped.hpp>
+#include <std_msgs/msg/empty.hpp>
 #include <sas_core/sas_object.hpp>
 
 using namespace DQ_robotics;
@@ -41,6 +44,9 @@ namespace sas
  * (or simulated) force sensor, as a `geometry_msgs/msg/WrenchStamped` message.
  * Any number of `sas::ForceSensorClient` instances can subscribe to that topic
  * to retrieve the latest reading.
+ *
+ * A server whose sensor can be zeroed (tared) in hardware may also accept zero
+ * requests from clients: see set_zero_callback().
  */
 class ForceSensorServer : private sas::Object
 {
@@ -50,6 +56,10 @@ private:
     const std::string topic_prefix_;
 
     rclcpp::Publisher<geometry_msgs::msg::WrenchStamped>::SharedPtr publisher_wrench_;
+    rclcpp::Subscription<std_msgs::msg::Empty>::SharedPtr subscriber_zero_signal_;
+    std::function<void()> zero_callback_;
+
+    void _callback_zero_signal(const std_msgs::msg::Empty& msg);
 
 public:
     ForceSensorServer() = delete;
@@ -71,6 +81,21 @@ public:
      * @param torque DQ (pure quaternion) representing the sensed torque vector.
      */
     void send_force_torque(const DQ& force, const DQ& torque) const;
+
+    /**
+     * @brief Accept zero (tare) requests from clients.
+     *
+     * Subscribes to `<topic_prefix>/set/zero_signal` (`std_msgs/msg/Empty`) and
+     * calls @p callback once per request, from the thread that spins the node.
+     * The callback should zero the sensor in hardware (e.g. the UR e-Series
+     * `zero_ftsensor()`); it is the requester's responsibility to send the
+     * request only while the sensor is unloaded. Servers that never call this
+     * method do not subscribe, so zero requests sent to them are ignored.
+     *
+     * @param callback Function that zeroes the sensor. Calling this method again
+     *                 replaces the previous callback.
+     */
+    void set_zero_callback(const std::function<void()>& callback);
 
     /**
      * @brief Get the configured topic prefix.

@@ -38,6 +38,26 @@ ForceSensorServer::ForceSensorServer(const std::shared_ptr<rclcpp::Node>& node, 
     publisher_wrench_ = node->create_publisher<geometry_msgs::msg::WrenchStamped>(topic_prefix_ + "/get/wrench", 1);
 }
 
+void ForceSensorServer::_callback_zero_signal(const std_msgs::msg::Empty& /*msg*/)
+{
+    RCLCPP_INFO_STREAM(node_->get_logger(), "::" + get_class_name() + "::zero signal received.");
+    if (zero_callback_)
+        zero_callback_();
+}
+
+void ForceSensorServer::set_zero_callback(const std::function<void()>& callback)
+{
+    zero_callback_ = callback;
+    if (!subscriber_zero_signal_)
+    {
+        subscriber_zero_signal_ = node_->create_subscription<std_msgs::msg::Empty>(
+            topic_prefix_ + "/set/zero_signal", 1,
+            std::bind(&ForceSensorServer::_callback_zero_signal, this, std::placeholders::_1));
+        RCLCPP_INFO_STREAM(node_->get_logger(),
+                           "::" + get_class_name() + " accepts zero signals on " + topic_prefix_ + "/set/zero_signal");
+    }
+}
+
 void ForceSensorServer::send_force_torque(const DQ& force, const DQ& torque) const
 {
     publisher_wrench_->publish(dq_to_geometry_msgs_wrench_stamped(force, torque));

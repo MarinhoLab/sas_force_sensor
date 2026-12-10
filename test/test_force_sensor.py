@@ -118,3 +118,28 @@ def test_force_sensor_server_client_round_trip(rclpy_context):
 
     assert list(vec8(client.get_force())) == pytest.approx(expected_force)
     assert list(vec8(client.get_torque())) == pytest.approx(expected_torque)
+
+
+def test_force_sensor_zero_signal_reaches_server_callback(rclpy_context):
+    server_node = rclcpp_Node("fs_zero_server_node")
+    client_node = rclcpp_Node("fs_zero_client_node")
+    prefix = "/test_force_sensor_zero"
+    server = ForceSensorServer(server_node, prefix)
+    client = ForceSensorClient(client_node, prefix)
+
+    # No server accepts zero signals yet: nothing is sent.
+    assert client.send_zero_signal() is False
+
+    calls = []
+    server.set_zero_callback(lambda: calls.append(time.monotonic()))
+
+    # Volatile QoS: keep requesting until the subscription matches and one
+    # request is delivered and handled.
+    deadline = time.monotonic() + TIMEOUT
+    while time.monotonic() < deadline and not calls:
+        client.send_zero_signal()
+        rclcpp_spin_some(client_node)
+        rclcpp_spin_some(server_node)
+        time.sleep(0.01)
+    assert calls, "zero signal did not reach the server callback in time"
+    assert client.send_zero_signal() is True
