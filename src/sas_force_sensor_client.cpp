@@ -37,6 +37,7 @@ void ForceSensorClient::_callback_wrench(const geometry_msgs::msg::WrenchStamped
                                  " must be exclusively published and there is more than one publisher connected.");
 
     geometry_msgs_wrench_stamped_to_dq(msg, force_, torque_);
+    last_reading_ticks_ = std::chrono::steady_clock::now().time_since_epoch().count();
 
     if (!enabled_)
     {
@@ -51,7 +52,8 @@ ForceSensorClient::ForceSensorClient(const std::shared_ptr<rclcpp::Node>& node, 
       enabled_(false),
       topic_prefix_(topic_prefix == "GET_FROM_NODE" ? node->get_name() : topic_prefix),
       force_(0),
-      torque_(0)
+      torque_(0),
+      last_reading_ticks_(0)
 {
     RCLCPP_INFO_STREAM(node_->get_logger(), "::Initializing " + get_class_name() + " with prefix " + topic_prefix_);
 
@@ -87,6 +89,15 @@ DQ ForceSensorClient::get_torque() const
         return torque_;
     else
         throw std::runtime_error("::" + get_class_name() + "::get_torque()::trying to get torque but uninitialized.");
+}
+
+double ForceSensorClient::get_time_since_last_reading() const
+{
+    if (!is_enabled())
+        throw std::runtime_error("::" + get_class_name() + "::get_time_since_last_reading()::no reading received yet.");
+    const std::chrono::steady_clock::duration since_epoch(last_reading_ticks_.load());
+    const std::chrono::steady_clock::time_point last(since_epoch);
+    return std::chrono::duration<double>(std::chrono::steady_clock::now() - last).count();
 }
 
 std::string ForceSensorClient::get_topic_prefix() const

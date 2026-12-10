@@ -44,6 +44,7 @@ PYBIND11_MODULE(_sas_force_sensor, m)
         .def("get_force", &FSC::get_force)
         .def("get_torque", &FSC::get_torque)
         .def("send_zero_signal", &FSC::send_zero_signal)
+        .def("get_time_since_last_reading", &FSC::get_time_since_last_reading)
         .def("get_topic_prefix", &FSC::get_topic_prefix);
 
     py::class_<FSS>(m, "ForceSensorServer")

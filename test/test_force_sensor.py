@@ -96,6 +96,8 @@ def test_force_sensor_server_client_round_trip(rclpy_context):
     assert client.get_topic_prefix() == prefix
     with pytest.raises(RuntimeError):
         client.get_force()
+    with pytest.raises(RuntimeError):
+        client.get_time_since_last_reading()
 
     force = pure_dq(1.0, 2.0, 3.0)
     torque = pure_dq(4.0, 5.0, 6.0)
@@ -118,6 +120,12 @@ def test_force_sensor_server_client_round_trip(rclpy_context):
 
     assert list(vec8(client.get_force())) == pytest.approx(expected_force)
     assert list(vec8(client.get_torque())) == pytest.approx(expected_torque)
+
+    # The reading just arrived; with the server silent the age keeps growing.
+    age = client.get_time_since_last_reading()
+    assert 0.0 <= age < 1.0
+    time.sleep(0.2)
+    assert client.get_time_since_last_reading() >= age + 0.15
 
 
 def test_force_sensor_zero_signal_reaches_server_callback(rclpy_context):

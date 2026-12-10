@@ -28,6 +28,8 @@
 #include <dqrobotics/DQ.h>
 
 #include <rclcpp/rclcpp.hpp>
+#include <chrono>
+
 #include <geometry_msgs/msg/wrench_stamped.hpp>
 #include <std_msgs/msg/empty.hpp>
 #include <sas_core/sas_object.hpp>
@@ -56,6 +58,7 @@ private:
     rclcpp::Publisher<std_msgs::msg::Empty>::SharedPtr publisher_zero_signal_;
     DQ force_;
     DQ torque_;
+    std::atomic<std::chrono::steady_clock::rep> last_reading_ticks_;
 
     void _callback_wrench(const geometry_msgs::msg::WrenchStamped& msg);
 
@@ -108,6 +111,19 @@ public:
      *         request was delivered to it), false otherwise (nothing was sent).
      */
     bool send_zero_signal() const;
+
+    /**
+     * @brief Time since the last force/torque reading arrived.
+     *
+     * Measured on this client's steady clock when the reading is received, so it is
+     * independent of the server's clock. A server that stops publishing (e.g. a
+     * driver that lost its robot) leaves the last reading cached by get_force() and
+     * get_torque(); use this to tell a live sensor from a stale cache.
+     *
+     * @return Seconds elapsed since the last reading was received.
+     * @throws std::runtime_error if the client is not enabled yet.
+     */
+    double get_time_since_last_reading() const;
 
     /**
      * @brief Get the configured topic prefix.
