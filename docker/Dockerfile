@@ -3,7 +3,7 @@ LABEL authors="murilomarinho"
 SHELL ["/bin/bash", "-c"]
 ENV BASH_ENV="/etc/bash_env"
 
-RUN sudo apt-get update && sudo apt-get upgrade -y
+RUN sudo apt-get update && sudo apt-get upgrade --with-new-pkgs -y
 RUN sudo apt-get install -y libxcb-cursor0
 RUN python3 -m pip install --upgrade dqrobotics --break-system-packages
 RUN python3 -m pip install pyqtgraph PyQt6 --break-system-packages
