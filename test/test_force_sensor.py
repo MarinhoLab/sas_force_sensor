@@ -151,3 +151,38 @@ def test_force_sensor_zero_signal_reaches_server_callback(rclpy_context):
         time.sleep(0.01)
     assert calls, "zero signal did not reach the server callback in time"
     assert client.send_zero_signal() is True
+
+
+def test_default_prefix_is_the_node_name(rclpy_context):
+    server_node = rclcpp_Node("fs_default_server_node")
+    client_node = rclcpp_Node("fs_default_client_node")
+    server = ForceSensorServer(server_node)
+    client = ForceSensorClient(client_node, "fs_default_server_node")
+    assert server.get_topic_prefix() == "fs_default_server_node"
+    assert ForceSensorClient(client_node).get_topic_prefix() == "fs_default_client_node"
+
+    deadline = time.monotonic() + TIMEOUT
+    while time.monotonic() < deadline and not client.is_enabled():
+        server.send_force_torque(pure_dq(1.0, 2.0, 3.0), pure_dq(4.0, 5.0, 6.0))
+        rclcpp_spin_some(client_node)
+        time.sleep(0.005)
+    assert client.is_enabled()
+
+
+def test_a_second_sensor_is_refused(rclpy_context):
+    server_node = rclcpp_Node("fs_exclusive_server_node")
+    client_node = rclcpp_Node("fs_exclusive_client_node")
+    prefix = "/test_force_sensor_exclusive"
+    servers = [ForceSensorServer(server_node, prefix), ForceSensorServer(server_node, prefix)]
+    client = ForceSensorClient(client_node, prefix)
+
+    def spin_until_refused():
+        deadline = time.monotonic() + TIMEOUT
+        while time.monotonic() < deadline:
+            servers[0].send_force_torque(pure_dq(1.0, 2.0, 3.0), pure_dq(4.0, 5.0, 6.0))
+            rclcpp_spin_some(client_node)
+            time.sleep(0.005)
+
+    with pytest.raises(RuntimeError, match="must be exclusively published"):
+        spin_until_refused()
+    assert not client.is_enabled()
