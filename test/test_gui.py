@@ -57,7 +57,7 @@ def application():
 @pytest.fixture
 def window(application):
     """Create the window, and only update it when a test asks for it."""
-    window = ForceSensorMainWindow(FakeClient())
+    window = ForceSensorMainWindow(FakeClient())  # pyright: ignore[reportArgumentType]
     window.timer_.stop()
     yield window
     window.close()
