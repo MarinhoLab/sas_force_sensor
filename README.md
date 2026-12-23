@@ -8,8 +8,8 @@
 
 - `include/` — public C++ headers.
 - `src/` — library and pybind11 bindings.
-- `sas_force_sensor/` — Python package (thin wrapper around the pybind11 module).
-- `scripts/` — Python example script.
+- `sas_force_sensor/` — Python package: the pybind11 module, and a window that shows the readings.
+- `scripts/` — Python example script and the window's node.
 - `launch/` — example launch file for the sinusoidal force sensor node.
 - `config/` — example parameter configuration file.
 
@@ -39,13 +39,21 @@ The launch file loads the (currently empty) parameter block from `config/config.
 
 ## Client–Server pair
 
-The package implements a **ForceSensorServer / ForceSensorClient** pair that manages a
-single `geometry_msgs/msg/WrenchStamped` topic, `<topic_prefix>/get/wrench`.
+The package implements a **ForceSensorServer / ForceSensorClient** pair with these topics:
+
+| Topic | Type | Direction | Content |
+|---|---|---|---|
+| `<topic_prefix>/get/wrench` | `geometry_msgs/msg/WrenchStamped` | server to client | The readings |
+| `<topic_prefix>/set/zero_signal` | `std_msgs/msg/Empty` | client to server | Asks the server to zero (tare) the sensor |
 
 - `sas::ForceSensorServer` is used by the process that has access to the physical
   (or simulated) force/torque sensor. It publishes the readings.
 - `sas::ForceSensorClient` is used by any other process that needs to consume the
   force/torque readings. It subscribes to the topic.
+
+`ForceSensorClient::send_zero_signal()` only has an effect with a server that called
+`ForceSensorServer::set_zero_callback()`, such as the one of `sas_robot_driver_ur`. It returns `false` if no such
+server is connected.
 
 Both classes take a shared `rclcpp::Node` and a `topic_prefix` string that forms the
 namespace for the topic. When `topic_prefix` is `"GET_FROM_NODE"` (the default) the
@@ -78,4 +86,14 @@ Demonstrates `ForceSensorServer` and `ForceSensorClient` in Python.
 ros2 run sas_force_sensor sas_force_sensor_interface_example.py
 ```
 
----
+## Window
+
+Shows the forces and torques that a server with the topic prefix `sas_force_sensor` publishes. It needs the packages in
+`requirements.txt`.
+
+```bash
+ros2 run sas_force_sensor sas_force_sensor_gui.py
+```
+
+`sas_force_sensor_bota` uses the same window (`sas_force_sensor.gui`), which gets the readings through
+`sas_force_sensor.shared_memory`.

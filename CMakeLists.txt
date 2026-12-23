@@ -142,6 +142,7 @@ if(BUILD_TESTING)
   find_package(ament_cmake_pytest REQUIRED)
   ament_add_pytest_test(test_force_sensor test/test_force_sensor.py TIMEOUT 120)
   ament_add_pytest_test(test_gui test/test_gui.py TIMEOUT 120)
+  ament_add_pytest_test(test_shared_memory test/test_shared_memory.py TIMEOUT 120)
 endif()
 #   Test Block [END]   #
 #############################
