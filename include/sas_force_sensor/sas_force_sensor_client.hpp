@@ -34,6 +34,7 @@
 #include <std_msgs/msg/empty.hpp>
 #include <sas_core/sas_object.hpp>
 
+// NOLINTNEXTLINE(google-build-using-namespace): code that includes this header relies on it.
 using namespace DQ_robotics;
 
 namespace sas
@@ -80,7 +81,7 @@ public:
      *
      * @return true if enabled, false otherwise.
      */
-    bool is_enabled() const;
+    [[nodiscard]] bool is_enabled() const;
 
     /**
      * @brief Get the last received force reading.
@@ -88,7 +89,7 @@ public:
      * @return DQ (pure quaternion) representing the sensed force vector.
      * @throws std::runtime_error if the client is not enabled yet.
      */
-    DQ get_force() const;
+    [[nodiscard]] DQ get_force() const;
 
     /**
      * @brief Get the last received torque reading.
@@ -96,7 +97,7 @@ public:
      * @return DQ (pure quaternion) representing the sensed torque vector.
      * @throws std::runtime_error if the client is not enabled yet.
      */
-    DQ get_torque() const;
+    [[nodiscard]] DQ get_torque() const;
 
     /**
      * @brief Ask the server to zero (tare) the sensor in hardware.
@@ -110,7 +111,7 @@ public:
      * @return true if at least one server is subscribed to zero signals (the
      *         request was delivered to it), false otherwise (nothing was sent).
      */
-    bool send_zero_signal() const;
+    [[nodiscard]] bool send_zero_signal() const;
 
     /**
      * @brief Time since the last force/torque reading arrived.
@@ -123,14 +124,14 @@ public:
      * @return Seconds elapsed since the last reading was received.
      * @throws std::runtime_error if the client is not enabled yet.
      */
-    double get_time_since_last_reading() const;
+    [[nodiscard]] double get_time_since_last_reading() const;
 
     /**
      * @brief Get the configured topic prefix.
      *
      * @return std::string Topic prefix used by this client.
      */
-    std::string get_topic_prefix() const;
+    [[nodiscard]] std::string get_topic_prefix() const;
 };
 
 }  // namespace sas

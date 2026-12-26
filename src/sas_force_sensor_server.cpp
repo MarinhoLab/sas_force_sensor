@@ -52,7 +52,7 @@ void ForceSensorServer::set_zero_callback(const std::function<void()>& callback)
     {
         subscriber_zero_signal_ = node_->create_subscription<std_msgs::msg::Empty>(
             topic_prefix_ + "/set/zero_signal", 1,
-            std::bind(&ForceSensorServer::_callback_zero_signal, this, std::placeholders::_1));
+            [this](const std_msgs::msg::Empty& msg) { _callback_zero_signal(msg); });
         RCLCPP_INFO_STREAM(node_->get_logger(),
                            "::" + get_class_name() + " accepts zero signals on " + topic_prefix_ + "/set/zero_signal");
     }

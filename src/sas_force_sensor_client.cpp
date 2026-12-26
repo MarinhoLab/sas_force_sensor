@@ -24,7 +24,6 @@
 #include <sas_force_sensor/sas_force_sensor_client.hpp>
 #include <sas_conversions/sas_conversions.hpp>
 #include <sas_common/sas_common.hpp>
-using std::placeholders::_1;
 
 namespace sas
 {
@@ -58,7 +57,8 @@ ForceSensorClient::ForceSensorClient(const std::shared_ptr<rclcpp::Node>& node, 
     RCLCPP_INFO_STREAM(node_->get_logger(), "::Initializing " + get_class_name() + " with prefix " + topic_prefix_);
 
     subscriber_wrench_ = node->create_subscription<geometry_msgs::msg::WrenchStamped>(
-        topic_prefix_ + "/get/wrench", 1, std::bind(&ForceSensorClient::_callback_wrench, this, _1));
+        topic_prefix_ + "/get/wrench", 1,
+        [this](const geometry_msgs::msg::WrenchStamped& msg) { _callback_wrench(msg); });
     publisher_zero_signal_ = node->create_publisher<std_msgs::msg::Empty>(topic_prefix_ + "/set/zero_signal", 1);
 }
 
@@ -79,16 +79,14 @@ DQ ForceSensorClient::get_force() const
 {
     if (is_enabled())
         return force_;
-    else
-        throw std::runtime_error("::" + get_class_name() + "::get_force()::trying to get force but uninitialized.");
+    throw std::runtime_error("::" + get_class_name() + "::get_force()::trying to get force but uninitialized.");
 }
 
 DQ ForceSensorClient::get_torque() const
 {
     if (is_enabled())
         return torque_;
-    else
-        throw std::runtime_error("::" + get_class_name() + "::get_torque()::trying to get torque but uninitialized.");
+    throw std::runtime_error("::" + get_class_name() + "::get_torque()::trying to get torque but uninitialized.");
 }
 
 double ForceSensorClient::get_time_since_last_reading() const

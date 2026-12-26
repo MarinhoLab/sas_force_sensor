@@ -43,7 +43,7 @@ public:
         server_ = std::make_shared<sas::ForceSensorServer>(std::shared_ptr<rclcpp::Node>(shared_from_this()),
                                                            "sinusoidal_force_sensor");
         timer_ = this->create_wall_timer(std::chrono::milliseconds(static_cast<int>(1000.0 / tick_rate_hz)),
-                                         std::bind(&SinusoidalForceSensorNode::on_timer, this));
+                                         [this]() { on_timer(); });
 
         RCLCPP_INFO(this->get_logger(), "Sinusoidal force sensor node started.");
     }
@@ -57,8 +57,8 @@ private:
         force_reading_ = value;
         torque_reading_ = value;
 
-        DQ force(Eigen::Vector3d(value, 0.0, 0.0));
-        DQ torque(Eigen::Vector3d(0.0, value, 0.0));
+        const DQ force(Eigen::Vector3d(value, 0.0, 0.0));
+        const DQ torque(Eigen::Vector3d(0.0, value, 0.0));
 
         server_->send_force_torque(force, torque);
     }

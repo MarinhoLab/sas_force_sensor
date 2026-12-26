@@ -32,6 +32,7 @@
 #include <std_msgs/msg/empty.hpp>
 #include <sas_core/sas_object.hpp>
 
+// NOLINTNEXTLINE(google-build-using-namespace): code that includes this header relies on it.
 using namespace DQ_robotics;
 
 namespace sas
@@ -102,7 +103,7 @@ public:
      *
      * @return std::string Topic prefix used by this server.
      */
-    std::string get_topic_prefix() const;
+    [[nodiscard]] std::string get_topic_prefix() const;
 };
 
 }  // namespace sas
